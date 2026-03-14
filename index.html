@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Watashi no Ai</title>
+    <style>
+        :root {
+            --biscuit: #5D4037;
+            --icing: #fff;
+            --fill: #F6D8D1;
+            --purple: #94AEFF;
+            --grey: #ccc;
+            --green: #008773;
+            --sky: #0CBAE8;
+            --rose: #D16D6B;
+            --background: #2b2d42;
+            --white: #ffffff;
+        }
+
+        * { padding: 0; margin: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--background);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Josefin Sans', sans-serif;
+        }
+
+        .names {
+            margin-top: 5vh;
+            text-align: center;
+            color: var(--white);
+            font-size: 2em;
+            text-shadow: 0 0 15px var(--sky);
+            z-index: 100;
+        }
+
+        #hint {
+            color: white;
+            margin-top: 10px;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 100;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        /* --- Cake Container --- */
+        .box {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin: auto;
+            transition: opacity 1s, transform 1s;
+            z-index: 10;
+        }
+
+        .plate {
+            position: absolute;
+            width: 70%; height: 40%;
+            border-radius: 50%;
+            background: var(--grey);
+            bottom: 10%; left: 15%;
+            box-shadow: -7px 25px 53px -2px rgba(0, 0, 0, 0.78);
+        }
+
+        .layer, .icing {
+            background: var(--biscuit);
+            position: absolute;
+            bottom: 17.5%; left: 23%;
+            width: 55%; height: 35%;
+            border-radius: 50%;
+        }
+
+        .layer:nth-of-type(2) { bottom: 33%; height: 33%; z-index: 1; }
+
+        .layer::after, .layer:before {
+            content: ''; position: absolute;
+            top: -10%; bottom: -10%;
+            height: 70%; width: 100%;
+            border-radius: 50%; background: var(--biscuit);
+        }
+
+        .fill {
+            background: var(--fill);
+            border: 2px solid var(--fill);
+            position: absolute;
+            bottom: 20%; left: -.5%;
+            width: 100%; height: 80%;
+            border-radius: 50%;
+        }
+
+        .icing { background: white; top: 27%; height: 25%; z-index: 2; }
+
+        .icing-sm {
+            position: absolute; background: white;
+            height: 50%; width: 10%;
+            border-radius: 25% 25% 50% 50%;
+            top: 45%;
+            box-shadow: -18px 35px 60px -10px rgba(0, 0, 0, 0.1);
+        }
+        .icing-sm:nth-of-type(2) { height: 70%; top: 70%; left: 25%; }
+        .icing-sm:nth-of-type(3) { width: 15%; height: 80%; top: 50%; right: 15%; }
+        .icing-sm:nth-of-type(4) { height: 30%; width: 7%; top: 85%; left: 45%; }
+        .icing-sm:nth-of-type(5) { left: 12%; top: 70%; }
+        .icing-sm:nth-of-type(6) { left: 92%; top: 56%; }
+
+        .candles { position: absolute; height: 40%; width: 50%; left: 25%; top: 20%; z-index: 3; }
+        .candle {
+            position: absolute; background-color: var(--rose);
+            width: 8px; height: 40px; border-radius: 10px;
+            top: 5%; left: 50%; transform: translateX(-50%);
+        }
+        .candle:nth-of-type(2) { top: 20%; left: 25%; }
+        .candle:nth-of-type(3) { top: 20%; left: 75%; }
+
+        .flame {
+            position: absolute; background-color: orange;
+            width: 12px; height: 18px;
+            border-radius: 50% 50% 20% 20%;
+            top: -20px; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 0 10px orange;
+            animation: flicker 0.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            from { transform: translateX(-50%) skewX(5deg) scale(1); }
+            to { transform: translateX(-50%) skewX(-5deg) scale(1.1); }
+        }
+
+        /* --- Pyro Confetti --- */
+        .pyro { position: fixed; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 99; display: none; }
+        .pyro.active { display: block; }
+        .pyro > .before, .pyro > .after {
+            position: absolute; width: 7px; height: 7px; border-radius: 50%;
+            box-shadow: -120px -218px blue, 248px -16px #00ff84, 190px 16px #002bff, -113px -308px #ff009d, 226px -31px #ff4000, -12px -338px #00f6ff;
+            animation: bang 1.5s ease-out infinite, gravity 1.5s ease-in infinite;
+        }
+        .pyro > .after { animation-delay: 0.75s; }
+
+        @keyframes bang { from { box-shadow: 0 0 white; } }
+        @keyframes gravity { to { transform: translateY(400px); opacity: 0; } }
+
+        /* --- Message Card --- */
+        #message-card {
+            position: fixed; width: 85%; max-width: 500px;
+            background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(15px);
+            border-radius: 20px; padding: 25px; text-align: center;
+            transform: scale(0); transition: 0.8s transform cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 101; color: white; border: 1px solid rgba(255,255,255,0.3);
+        }
+        #message-card.show { transform: scale(1); }
+
+        .falling-img {
+            position: fixed; top: -300px; z-index: 50;
+            border: 4px solid white; border-radius: 10px;
+            object-fit: cover; pointer-events: none;
+        }
+
+        @media (max-width: 600px) { .box { transform: scale(0.6); } }
+    </style>
+</head>
+<body>
+
+    <p class="names">Watashi no Ai ❤️❤️❤️</p>
+    <div id="hint">Tap anywhere to start</div>
+
+    <div class="pyro" id="confetti">
+        <div class="before"></div>
+        <div class="after"></div>
+    </div>
+
+    <div class="box" id="cake" style="opacity: 0;">
+      <div class="plate"></div>
+      <div class="layer"><div class="fill"></div></div>
+      <div class="layer"><div class="fill"></div></div>
+      <div class="icing">
+        <div class="icing-sm"></div><div class="icing-sm"></div><div class="icing-sm"></div>
+        <div class="icing-sm"></div><div class="icing-sm"></div><div class="icing-sm"></div>
+      </div>
+      <div class="candles">
+        <div class="candle"><div id="f1" class="flame"></div></div>
+        <div class="candle"><div id="f2" class="flame"></div></div>
+        <div class="candle"><div id="f3" class="flame"></div></div>
+      </div>
+    </div>
+
+    <div id="message-card">
+        <h2 style="margin-bottom: 15px;">Happy Birthday, My Love!</h2>
+        <p style="font-size: 0.9em; line-height: 1.6; text-transform: none;">
+            Distance means so little when someone means so much. Happy Birthday, my love. It’s amazing how you can be so far away yet still be the person who makes me smile the most.
+        </p>
+    </div>
+
+    <script>
+        const myImages = [
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/698f301cf48923e57f1b39ef_WhatsApp%20Image%202026-02-13%20at%209.58.02%20PM.jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/698f301ba3e28962f2b2b74e_WhatsApp%20Image%202026-02-13%20at%209.58.01%20PM.jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/694c13ea337ea64b38a9cf72_WhatsApp%20Image%202025-12-25%20at%2012.22.32%20AM.jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/694c13ea47109b8b04de8c12_WhatsApp%20Image%202025-12-25%20at%2012.22.30%20AM.jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/694c13e9e4c57776c491de0c_WhatsApp%20Image%202025-12-25%20at%2012.22.31%20AM.jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/69b5601f552b7732c8ad693d_WhatsApp%20Image%202026-03-14%20at%209.17.02%20PM%20(1).jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/69b5601f6e43ec9f5fed3c9d_WhatsApp%20Image%202026-03-14%20at%209.17.01%20PM.jpeg',
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/69b5601eba96603d6416c7c7_WhatsApp%20Image%202026-03-14%20at%209.17.01%20PM%20(1).jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/69b5601e9a988530610d73a3_WhatsApp%20Image%202026-03-14%20at%209.17.00%20PM.jpeg', 
+            'https://cdn.prod.website-files.com/68dd2432d8b52c4bd114487f/69b5601ebdf83c9ba5597f41_WhatsApp%20Image%202026-03-14%20at%209.17.02%20PM.jpeg'
+        ];
+
+        let started = false;
+        let blown = false;
+        const cake = document.getElementById('cake');
+        const hint = document.getElementById('hint');
+
+        document.body.addEventListener('click', async () => {
+            if (started) return;
+            started = true;
+
+            try {
+                // Get Microphone Stream
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Necessary for some mobile browsers to wake up audio
+                if (audioContext.state === 'suspended') {
+                    await audioContext.resume();
+                }
+
+                const analyser = audioContext.createAnalyser();
+                const source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+                analyser.fftSize = 256;
+                const data = new Uint8Array(analyser.frequencyBinCount);
+
+                cake.style.opacity = "1";
+                hint.innerText = "NOW... BLOW INTO THE MIC!";
+
+                function checkBlow() {
+                    if (blown) return;
+                    analyser.getByteFrequencyData(data);
+                    
+                    // Logic to detect sudden loud noise (blow)
+                    let sum = 0;
+                    for(let i=0; i<data.length; i++) sum += data[i];
+                    let average = sum / data.length;
+
+                    if (average > 50) { // Adjusted sensitivity for mobile
+                        blown = true;
+                        triggerSurprise();
+                    } else {
+                        requestAnimationFrame(checkBlow);
+                    }
+                }
+                checkBlow();
+            } catch (e) {
+                hint.innerHTML = "MIC ERROR: Use a <b>HTTPS</b> link to allow the microphone!";
+                console.error(e);
+            }
+        });
+
+        function triggerSurprise() {
+            cake.style.transform = "scale(0)";
+            cake.style.opacity = "0";
+            hint.style.display = "none";
+            
+            document.getElementById('confetti').classList.add('active');
+            document.getElementById('message-card').classList.add('show');
+            
+            setInterval(spawnImage, 400);
+        }
+
+        function spawnImage() {
+            const img = document.createElement('img');
+            img.src = myImages[Math.floor(Math.random() * myImages.length)];
+            img.className = 'falling-img';
+            const w = Math.floor(Math.random() * 100) + 120;
+            img.style.width = w + "px";
+            img.style.left = Math.random() * (window.innerWidth - w) + "px";
+            const dur = Math.random() * 2 + 3;
+            img.style.transition = `top ${dur}s linear`;
+            document.body.appendChild(img);
+            setTimeout(() => { img.style.top = (window.innerHeight + 600) + "px"; }, 50);
+            setTimeout(() => img.remove(), dur * 1000);
+        }
+    </script>
+</body>
+</html>
